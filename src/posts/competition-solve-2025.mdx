@@ -1,0 +1,414 @@
+---
+title: "2025 지방기능경기대회 문제풀이"
+date: "2025-05-19"
+summary: "2025 웹디자인 및 개발 지방기능경기대회 문제 풀이 및 결과화면"
+tags: ["개발", "대회", "문제풀이", "웹디자인"]
+---
+
+이번주제는 GIFTS:Mall로 쇼핑몰 페이지를 만들어야하는 과제였습니다.
+
+A모듈로 html과 css를 활용해 스타일과 일부 기능을 구현했습니다.
+![](https://velog.velcdn.com/images/choitjddn0311/post/360e4991-15ca-4675-9dff-a67d8d5d5c40/image.png)
+
+A모듈 서브 페이지와 B모듈 기능이 함께 있습니다
+B모듈에서 주어진 요구사항은 비디오 플레이어와 비회원 주문입니다
+![](https://velog.velcdn.com/images/choitjddn0311/post/8018d25e-893d-4010-9a50-5814798026cd/image.png)
+
+>video.js
+
+## 주요 구현 기능
+- video 재생 및 정지
+- video 건너뛰기 (앞 뒤 10초씩)
+- video 배속
+- video 자동재생 및 반복재생
+>각 기능별로 함수를 선언해 이해하기 쉽게 구현했습니다.
+```javascript
+document.addEventListener('DOMContentLoaded' , () => {
+    const adVideo = document.getElementById("adVideo");
+    const videoTimeBar = document.getElementById("videoTimeBar");
+    const videoPlay = document.getElementById("videoPlay");
+    const playBtn = videoPlay.querySelector('i');
+    const videoStop = document.getElementById("videoStop");
+    const videoBefore = document.getElementById("videoBefore");
+    const videoAfter = document.getElementById("videoAfter");
+    const videoShowTime = document.getElementById("videoShowTime");
+    const slow = document.getElementById("slow");
+    const fast = document.getElementById("fast");
+    const controllerHide = document.getElementById("controllerHide");
+    const loop = document.getElementById("loop");
+    const autoplay = document.getElementById("autoplay");
+    const speedInfo = document.getElementById("speedInfo");
+    const controller = document.getElementById("controller");
+    const controlShow = document.getElementById("controlShow");
+    const videoInfo = document.getElementById("videoInfo");
+
+    const play = () => {
+        videoPlay.addEventListener('click' , () => {
+            if(adVideo.paused) {
+                adVideo.play();
+                playBtn.className = 'fa fa-pause';
+            } else {
+                adVideo.pause();
+                playBtn.className = 'fa fa-play';
+            }
+        }) 
+    }
+    play();
+
+    const stop = () => {
+        videoStop.addEventListener('click' , () => {
+            adVideo.pause();
+            adVideo.currentTime = 0;
+            playBtn.className = 'fa fa-play'
+        })
+    }
+    stop();
+
+    const timeBeAf = () => {
+        videoBefore.addEventListener('click' , () => {
+            adVideo.currentTime = Math.max(0, adVideo.currentTime - 10);
+        })
+        videoAfter.addEventListener('click' , () => {
+            adVideo.currentTime = Math.min(adVideo.duration, adVideo.currentTime + 10);
+        })
+    };
+    timeBeAf();
+
+    const videoTimeUpdate = () => {
+        const resetTime = adVideo.currentTime || 0;
+        const min = Math.floor(resetTime / 60);
+        const sec = Math.floor(resetTime % 60);
+
+        const fMin = String(min).padStart(2, '0');
+        const fSec = String(sec).padStart(2, '0');
+
+        videoShowTime.textContent = `${fMin}:${fSec}`;
+    }
+
+    adVideo.addEventListener('loadedmetadata' , videoTimeUpdate);
+    adVideo.addEventListener('timeupdate' , videoTimeUpdate);
+
+    const videoSpeed = () => {
+        slow.addEventListener('click' , () => {
+            adVideo.playbackRate = Math.max(0.1 , adVideo.playbackRate - 0.1);
+            const speed = adVideo.playbackRate;
+            const speedCut = speed.toFixed(1);
+            speedInfo.style.display = 'block';
+            speedInfo.innerHTML = `${speedCut}배속`;
+
+            setTimeout(() => {
+                speedInfo.style.display = 'none';
+            },5000);
+            
+        })
+        fast.addEventListener('click' , () => {
+            adVideo.playbackRate = Math.min(adVideo.playbackRate + 0.1, 2);
+            const speed = adVideo.playbackRate;
+            const speedCut = speed.toFixed(1);
+            speedInfo.style.display = 'block';
+            speedInfo.innerHTML = `${speedCut}배속`;
+
+            setTimeout(() => {
+                speedInfo.style.display = 'none';
+            },5000);
+        })
+    }
+    videoSpeed();
+
+    const controlHide = () => {
+        controllerHide.addEventListener('click' , () => {
+            controller.style.height = 0;
+            controller.style.overflow = 'hidden';
+            controller.style.transition = '.3s';
+            controlShow.style.visibility = 'visible';
+            controlShow.style.opacity = 1;
+            controlShow.style.transition = '.3s';
+        })
+        controlShow.addEventListener('click' , () => {
+            controller.style.height = '50px';
+            controller.style.transition = '.3s';
+            controlShow.style.visibility = 'hidden';
+            controlShow.style.opacity = 0;
+        })
+    }
+    controlHide();
+
+    const videoLoop = () => {
+        loop.addEventListener('click' , () => {
+            adVideo.loop = !adVideo.loop;
+            videoInfo.style.visibility = 'visible';
+            videoInfo.style.opacity = 1;
+            videoInfo.innerHTML = adVideo.loop ? '<p>영상을 반복재생합니다.</p>' : '<p>반복재생을 종료합니다.</p>';
+
+            setTimeout(() => {
+                videoInfo.style.visibility = 'hidden';
+                videoInfo.style.opacity = 0;
+            },3000)
+        })
+    }
+    videoLoop();
+
+    const videoAutoPlay = () => {
+        autoplay.addEventListener('click' , () => {
+            adVideo.autoplay = !adVideo.autoplay;
+            playBtn.className = 'fa fa-pause';
+            videoInfo.style.visibility = 'visible';
+            videoInfo.style.opacity = 1;
+            videoInfo.innerHTML = adVideo.autoplay ? '<p>영상을 자동재생합니다.</p>' : '<p>자동재생을 종료합니다.</p>'
+            if(adVideo.autoplay) {
+                adVideo.play();
+            }
+            setTimeout(() => {
+                videoInfo.style.visibility = 'hidden';
+                videoInfo.style.opacity = 0;
+            },3000)
+        })
+    }
+    videoAutoPlay();
+
+    const timeBar = () => {
+        adVideo.addEventListener('timeupdate' , () => {
+            const current = adVideo.currentTime;
+            const duration = adVideo.duration;
+            const progress = (current / duration) * 100;
+            videoTimeBar.style.width = `${progress}%` 
+        })
+    }
+    timeBar();
+}) 
+```
+
+> order.js
+
+## 주요 구현 기능
+- drag and drop
+- json데이터 넘기기
+- 모달
+- 수량 계산
+```javascript
+document.addEventListener('DOMContentLoaded', () => {
+    const orderModalContainer = document.getElementById('orderModalContainer');
+    const modalOpenBtn = document.getElementById('orderBtn');
+    const modalCloseBtn = document.getElementById('modalClose');
+    const orderBtn = document.getElementById('modalOrderBtn');
+    const orderInfo = document.getElementById('orderInfo');
+    const productDrop = document.getElementById('productDrop');
+    const orderBuy = document.querySelector('.orderBuy');
+
+    let generatedRn = '';
+
+    const toggleVisible = (e, show) => {
+        e.style.visibility = show ? 'visible' : 'hidden';
+        e.style.opacity = show ? 1 : 0;
+        e.style.transition = '.3s';
+    };
+
+    const randomNum = () => Math.random().toString(36).substr(2, 6);
+
+    const updateOrderTotal = () => {
+        let totalAmount = 0;
+        document.querySelectorAll('.dropItem').forEach(item => {
+            totalAmount += parseInt(item.querySelector('.totalPrice').textContent, 10);
+        });
+
+        if (orderBuy) {
+            orderBuy.innerHTML = `<h3>총 금액: ${totalAmount.toLocaleString()}원</h3>`;
+        }
+    };
+
+    const modal = () => {
+        modalOpenBtn.addEventListener('click', () => {
+            toggleVisible(orderModalContainer, true);
+            const userId = document.getElementById('userID');
+            generatedRn = randomNum();
+            userId.textContent = generatedRn;
+        });
+
+        productDrop.innerHTML = "";
+        updateOrderTotal();
+
+        modalCloseBtn.addEventListener('click', () => {
+            toggleVisible(orderModalContainer, false);
+        });
+    };
+    modal();
+
+    const order = () => {
+        orderBtn.addEventListener('click', () => {
+            toggleVisible(orderModalContainer, false);
+            toggleVisible(orderInfo, true);
+    
+            let totalAmount = 0;
+    
+            document.querySelectorAll('.dropItem').forEach(item => {
+                let quantity = parseInt(item.querySelector('.dropNum').value, 10);
+                let unitPrice = parseInt(item.querySelector('.unitPrice').textContent, 10);
+                totalAmount += quantity * unitPrice;
+            });
+    
+            orderInfo.innerHTML = `
+                <h4><span>${generatedRn}</span>님이 <strong>${totalAmount.toLocaleString()}원</strong> 결제하셨습니다!</h4>
+                <div class="infoBar" id="infoBar"></div>
+            `;
+    
+            const infoBar = document.getElementById('infoBar');
+            setTimeout(() => { infoBar.style.width = '0%'; }, 10);
+            setTimeout(() => { toggleVisible(orderInfo, false); }, 3000);
+
+            productDrop.innerHTML = "";
+            updateOrderTotal();
+        });
+    };
+    
+    order();
+
+    const opr = document.querySelectorAll('.opr');
+    opr.forEach(i => {
+        i.addEventListener("dragstart", e => {
+            const imgSrc = i.querySelector('.imgCon img').src;
+            const name = i.querySelector('.nameCon h3').innerText;
+            const priceText = i.querySelector('.priceCon h3').innerText;
+            const price = parseInt(priceText.replace(/[^0-9]/g, ''), 10);
+
+            const pData = JSON.stringify({ imgSrc, name, price });
+            e.dataTransfer.setData('application/json', pData);
+        });
+    });
+
+    productDrop.addEventListener('dragover', e => {
+        e.preventDefault();
+    });
+
+    productDrop.addEventListener('drop', e => {
+        e.preventDefault();
+
+        const dragData = e.dataTransfer.getData("application/json");
+        if (dragData) {
+            const product = JSON.parse(dragData);
+
+            let wasItem = [...productDrop.querySelectorAll('.dropItem')].find(i => {
+                return i.querySelector('.dropNameCon h4').textContent.trim() === product.name;
+            });
+
+            if (wasItem) {
+                let updateNum = wasItem.querySelector('.dropNum');
+                updateNum.value = parseInt(updateNum.value, 10) + 1;
+                updateTotal(wasItem);
+            } else {
+                const newItem = document.createElement('div');
+                newItem.classList.add("dropItem");
+                newItem.dataset.name = product.name;
+                newItem.setAttribute('draggable', true); // 드래그 가능하게 설정
+
+                newItem.innerHTML = `
+                    <div class="dropImgCon">
+                        <img src="${product.imgSrc}">
+                    </div>
+                    <div class="dropNameCon">
+                        <h4>${product.name}</h4>
+                    </div>
+                    <div class="dropPriceCon">
+                        <h4>단가: <span class="unitPrice">${product.price}</span>원</h4>
+                    </div>
+                    <div class="dropNumCon">
+                        <h4>수량: <input type="number" class="dropNum" value="1" min="1"></h4>
+                    </div>
+                    <div class="dropTotal">
+                        <h4>금액 <span class="totalPrice">${product.price}</span>원</h4>
+                    </div>
+                `;
+
+                productDrop.appendChild(newItem);
+
+                const dropNum = newItem.querySelector('.dropNum');
+                dropNum.addEventListener('input', () => {
+                    updateTotal(newItem);
+                });
+
+                newItem.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', newItem.dataset.name);
+                });
+
+                updateOrderTotal();
+            }
+        }
+    });
+
+    const updateTotal = item => {
+        let quantity = parseInt(item.querySelector('.dropNum').value, 10);
+        let unitPrice = parseInt(item.querySelector('.unitPrice').textContent, 10);
+        let totalPrice = quantity * unitPrice;
+
+        item.querySelector('.totalPrice').textContent = totalPrice;
+
+        updateOrderTotal();
+    };
+
+    const handleOutsideDrop = (e) => {
+        e.preventDefault();
+        const itemName = e.dataTransfer.getData('text/plain');
+
+        if (!productDrop.contains(e.target)) {
+            let itemToRemove = document.querySelector(`.dropItem[data-name="${itemName}"]`);
+            if (itemToRemove) {
+                itemToRemove.remove();
+                updateOrderTotal();
+            }
+        }
+    };
+
+    document.addEventListener('dragover', (e) => {
+        e.preventDefault();
+    });
+
+    document.addEventListener('drop', handleOutsideDrop);
+});
+
+```
+
+> motto.js
+
+## 주요 구현 기능
+- 마우스 오버
+
+```javascript
+document.addEventListener('DOMContentLoaded', () => {
+    const mottos = document.querySelectorAll(".motto");
+    const imgDir = '/선수제공파일/B-Module/';
+    const imgNames = [
+        "나눔혁신.jpg",
+        "미래혁신.jpg",
+        "보안혁신.jpg",
+        "신뢰혁신.jpg",
+        "환경혁신.jpg"
+    ];
+
+    mottos.forEach((m) => {
+        m.style.transition = ".3s";
+    })
+
+    mottos.forEach((motto, index) => {
+        motto.addEventListener('mouseenter', () => {
+            mottos.forEach((m, i) => {
+                m.style.backgroundImage = `url('${imgDir}${imgNames[index]}')`;
+                m.style.backgroundPosition = `${i * 25}% 0`;
+                m.style.backgroundSize = "500% 100%";
+            });
+        });
+
+        motto.addEventListener('mouseleave', () => {
+            mottos.forEach((m, i) => {
+                m.style.backgroundImage = `url('${imgDir}${imgNames[i]}')`;
+                m.style.backgroundPosition = "center";
+                m.style.backgroundSize = "cover";
+            });
+        });
+    });
+});
+```
+
+![](https://velog.velcdn.com/images/choitjddn0311/post/1fb3def5-93aa-4aa5-a027-88dab3f25e39/image.png)
+![](https://velog.velcdn.com/images/choitjddn0311/post/26c13877-f63a-4bef-9eec-c4be172212f6/image.png)
+
+
+감사합니다
